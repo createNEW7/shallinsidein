@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>샬롬 인사이드 - 우리학교 커뮤니티</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d0d12; --surface:#14141e; --surface2:#1c1c2a; --border:#2a2a3d;
+    --accent:#00e5ff; --accent2:#ff4757; --accent3:#ffd32a;
+    --text:#e8e8f0; --text-muted:#7878a0;
+    --hot:#ff4757; --new:#00e5ff; --notice:#ffd32a; --admin:#c084fc;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;}
+
+  /* HEADER */
+  header{background:var(--surface);border-bottom:2px solid var(--accent);position:sticky;top:0;z-index:100;box-shadow:0 0 30px rgba(0,229,255,.15);}
+  .header-inner{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:20px;height:56px;}
+  .logo{font-family:'Black Han Sans',sans-serif;font-size:21px;color:var(--accent);letter-spacing:-.5px;text-shadow:0 0 20px rgba(0,229,255,.5);cursor:pointer;flex-shrink:0;user-select:none;}
+  .logo span{color:var(--accent2);}
+  .header-nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;}
+  .header-nav::-webkit-scrollbar{display:none;}
+  .nav-btn{background:none;border:1px solid transparent;color:var(--text-muted);padding:6px 14px;border-radius:4px;cursor:pointer;font-size:13px;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;transition:all .15s;}
+  .nav-btn:hover,.nav-btn.active{background:var(--surface2);border-color:var(--accent);color:var(--accent);}
+  .header-actions{display:flex;gap:8px;flex-shrink:0;align-items:center;}
+  .btn-login{background:none;border:1px solid var(--border);color:var(--text-muted);padding:6px 14px;border-radius:4px;cursor:pointer;font-size:13px;font-family:'Noto Sans KR',sans-serif;transition:all .15s;}
+  .btn-login:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-write{background:var(--accent);border:none;color:#000;padding:6px 16px;border-radius:4px;cursor:pointer;font-size:13px;font-weight:700;font-family:'Noto Sans KR',sans-serif;transition:all .15s;}
+  .btn-write:hover{background:#00c4db;}
+  .btn-admin-panel{background:var(--admin);border:none;color:#000;padding:6px 14px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:700;font-family:'Noto Sans KR',sans-serif;transition:all .15s;}
+  .btn-admin-panel:hover{background:#a855f7;color:#fff;}
+
+  /* TICKER */
+  .ticker{background:var(--surface2);border-bottom:1px solid var(--border);padding:6px 0;overflow:hidden;}
+  .ticker-inner{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:10px;}
+  .ticker-label{background:var(--accent2);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;flex-shrink:0;}
+  .ticker-scroll-wrap{overflow:hidden;flex:1;min-width:0;}
+  .ticker-track{display:inline-flex;white-space:nowrap;animation:tickerMove 25s linear infinite;}
+  .ticker-track:hover{animation-play-state:paused;}
+  @keyframes tickerMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  .ticker-item{font-size:13px;color:var(--text-muted);padding-right:48px;cursor:pointer;transition:color .15s;display:inline-block;}
+  .ticker-item:hover{color:var(--accent);}
+  .ticker-notice-tag{background:var(--notice);color:#000;font-size:10px;font-weight:700;padding:1px 5px;border-radius:2px;margin-right:5px;vertical-align:middle;}
+
+  /* LAYOUT */
+  .container{max-width:1200px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 280px;gap:16px;}
+
+  /* BOARD */
+  .board-header{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
+  .board-title{font-family:'Black Han Sans',sans-serif;font-size:18px;color:var(--accent);}
+  .board-subtitle{font-size:12px;color:var(--text-muted);margin-left:8px;}
+  .board-controls{display:flex;gap:6px;}
+  .sort-btn{background:none;border:1px solid var(--border);color:var(--text-muted);padding:4px 10px;border-radius:3px;cursor:pointer;font-size:12px;font-family:'Noto Sans KR',sans-serif;transition:all .15s;}
+  .sort-btn.active,.sort-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* POST LIST */
+  .post-list{background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+  .post-list-header{display:grid;grid-template-columns:60px 1fr 80px 60px 60px;padding:8px 16px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:12px;color:var(--text-muted);font-weight:500;}
+  .post-item{display:grid;grid-template-columns:60px 1fr 80px 60px 60px;padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;align-items:center;}
+  .post-item:last-child{border-bottom:none;}
+  .post-item:hover{background:var(--surface2);}
+  .post-num{font-size:13px;color:var(--text-muted);text-align:center;}
+  .post-num.notice{color:var(--notice);font-weight:700;font-size:11px;}
+  .post-num.hot{color:var(--hot);font-weight:700;font-size:11px;}
+  .post-title-wrap{display:flex;align-items:center;gap:6px;min-width:0;}
+  .post-badge{font-size:10px;padding:2px 6px;border-radius:3px;font-weight:700;flex-shrink:0;}
+  .badge-notice{background:var(--notice);color:#000;}
+  .badge-hot{background:var(--hot);color:#fff;}
+  .badge-new{background:var(--new);color:#000;}
+  .badge-img{background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);}
+  .post-title{font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .post-comment-count{color:var(--accent);font-size:12px;margin-left:4px;font-weight:700;}
+  .post-author{font-size:12px;color:var(--text-muted);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .post-author-admin{color:var(--admin)!important;font-weight:700;}
+  .post-date{font-size:12px;color:var(--text-muted);text-align:center;}
+  .post-views{font-size:12px;color:var(--text-muted);text-align:center;}
+
+  /* PAGINATION */
+  .pagination{display:flex;justify-content:center;gap:4px;padding:16px;}
+  .page-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);width:32px;height:32px;border-radius:4px;cursor:pointer;font-size:13px;font-family:'Noto Sans KR',sans-serif;transition:all .15s;}
+  .page-btn:hover,.page-btn.active{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700;}
+
+  /* SEARCH */
+  .search-bar{display:flex;gap:6px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:6px;margin-top:8px;}
+  .search-select{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:4px;font-size:13px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;}
+  .search-input{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:4px;font-size:13px;font-family:'Noto Sans KR',sans-serif;outline:none;transition:border-color .15s;}
+  .search-input:focus{border-color:var(--accent);}
+  .search-input::placeholder{color:var(--text-muted);}
+  .search-btn{background:var(--accent);border:none;color:#000;padding:6px 16px;border-radius:4px;cursor:pointer;font-size:13px;font-weight:700;font-family:'Noto Sans KR',sans-serif;}
+
+  /* SIDEBAR */
+  .sidebar{display:flex;flex-direction:column;gap:12px;}
+  .widget{background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+  .widget-header{background:var(--surface2);padding:10px 14px;font-size:13px;font-weight:700;color:var(--accent);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;}
+  .widget-header::before{content:'';width:3px;height:14px;background:var(--accent);border-radius:2px;flex-shrink:0;}
+  .widget-body{padding:10px 14px;}
+  .gallery-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+  .gallery-item:last-child{border-bottom:none;}
+  .gallery-item:hover .gallery-name{color:var(--accent);}
+  .gallery-name{font-size:13px;color:var(--text);transition:color .1s;}
+  .gallery-count{font-size:11px;color:var(--text-muted);background:var(--surface2);padding:2px 6px;border-radius:10px;}
+  .hot-item{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer;align-items:flex-start;}
+  .hot-item:last-child{border-bottom:none;}
+  .hot-item:hover .hot-title{color:var(--accent);}
+  .hot-rank{font-size:13px;font-weight:900;color:var(--hot);width:18px;flex-shrink:0;text-align:center;}
+  .hot-rank.top{color:var(--accent3);}
+  .hot-title{font-size:12px;color:var(--text);line-height:1.4;transition:color .1s;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+  .online-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0;}
+  .stat-item{background:var(--surface2);padding:10px;border-radius:4px;text-align:center;}
+  .stat-value{font-size:20px;font-weight:900;color:var(--accent);}
+  .stat-label{font-size:11px;color:var(--text-muted);margin-top:2px;}
+  .side-news-item{padding:7px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;}
+  .side-news-item:last-child{border-bottom:none;}
+  .side-news-item:hover{background:var(--surface2);}
+  .side-news-title{font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;}
+  .side-news-meta{font-size:11px;color:var(--text-muted);display:flex;gap:6px;}
+  .side-news-meta .gtag{color:var(--accent);}
+
+  /* 오늘의 소식 전체 뷰 */
+  .news-full-box{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:20px;}
+  .news-full-header{font-family:'Black Han Sans',sans-serif;font-size:20px;color:var(--accent3);margin-bottom:4px;}
+  .news-full-sub{font-size:13px;color:var(--text-muted);margin-bottom:20px;}
+  .news-full-empty{font-size:14px;color:var(--text-muted);text-align:center;padding:50px 0;}
+  .news-full-item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+  .news-full-item:last-child{border-bottom:none;}
+  .news-full-item:hover .nfi-title{color:var(--accent);}
+  .nfi-tag{font-size:11px;background:var(--surface2);border:1px solid var(--accent);color:var(--accent);padding:2px 7px;border-radius:3px;flex-shrink:0;}
+  .nfi-title{font-size:14px;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .1s;}
+  .nfi-meta{font-size:12px;color:var(--text-muted);white-space:nowrap;}
+
+  /* MODALS */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;overflow-y:auto;padding:20px;}
+  .modal-overlay.show{display:flex;align-items:flex-start;justify-content:center;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:8px;width:100%;max-width:760px;margin:auto;animation:slideUp .2s ease;}
+  @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .modal-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+  .modal-title{font-size:17px;font-weight:700;color:var(--text);line-height:1.4;flex:1;}
+  .modal-close{background:none;border:none;color:var(--text-muted);font-size:24px;cursor:pointer;padding:0 4px;line-height:1;transition:color .15s;flex-shrink:0;}
+  .modal-close:hover{color:var(--accent2);}
+  .modal-meta{padding:12px 20px;border-bottom:1px solid var(--border);display:flex;gap:16px;font-size:12px;color:var(--text-muted);background:var(--surface2);flex-wrap:wrap;}
+  .modal-body{padding:20px;font-size:14px;line-height:1.8;color:var(--text);min-height:60px;white-space:pre-wrap;word-break:break-word;}
+  .modal-body-border{border-bottom:1px solid var(--border);}
+  .post-images{display:flex;flex-wrap:wrap;gap:10px;padding:0 20px 16px;border-bottom:1px solid var(--border);}
+  .post-img{max-width:100%;max-height:400px;border-radius:6px;cursor:zoom-in;border:1px solid var(--border);object-fit:contain;transition:opacity .15s;}
+  .post-img:hover{opacity:.9;}
+  .vote-section{padding:16px 20px;display:flex;gap:10px;justify-content:center;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+  .vote-btn{display:flex;align-items:center;gap:6px;padding:8px 24px;border-radius:4px;cursor:pointer;font-size:14px;font-weight:700;font-family:'Noto Sans KR',sans-serif;transition:all .15s;}
+  .vote-up{background:rgba(0,229,255,.1);border:1px solid var(--accent);color:var(--accent);}
+  .vote-up:hover{background:rgba(0,229,255,.2);}
+  .vote-down{background:rgba(255,71,87,.1);border:1px solid var(--accent2);color:var(--accent2);}
+  .vote-down:hover{background:rgba(255,71,87,.2);}
+  .admin-del-post-btn{background:rgba(192,132,252,.1);border:1px solid var(--admin);color:var(--admin);display:flex;align-items:center;gap:6px;padding:8px 18px;border-radius:4px;cursor:pointer;font-size:13px;font-weight:700;font-family:'Noto Sans KR',sans-serif;transition:all .15s;}
+  .admin-del-post-btn:hover{background:rgba(192,132,252,.2);}
+
+  /* COMMENTS */
+  .comments-section{padding:16px 20px;}
+  .comments-title{font-size:14px;font-weight:700;color:var(--text-muted);margin-bottom:12px;}
+  .comment-item{padding:10px 0;border-bottom:1px solid var(--border);position:relative;}
+  .comment-item:last-child{border-bottom:none;}
+  .comment-header{display:flex;gap:8px;margin-bottom:4px;align-items:center;flex-wrap:wrap;}
+  .comment-author{font-size:13px;font-weight:700;color:var(--accent);}
+  .comment-author.is-admin-c{color:var(--admin);}
+  .comment-date{font-size:11px;color:var(--text-muted);}
+  .comment-text{font-size:13px;color:var(--text);line-height:1.6;padding-left:4px;word-break:break-word;}
+  .cmt-del-btn{position:absolute;right:0;top:10px;background:none;border:1px solid var(--accent2);color:var(--accent2);font-size:11px;padding:2px 8px;border-radius:3px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+  .cmt-del-btn:hover{background:rgba(255,71,87,.1);}
+  .comment-input-wrap{margin-top:16px;display:flex;flex-direction:column;gap:8px;}
+  .comment-author-input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:4px;font-size:13px;font-family:'Noto Sans KR',sans-serif;outline:none;width:160px;transition:border-color .15s;}
+  .comment-author-input:focus{border-color:var(--accent);}
+  .comment-row{display:flex;gap:8px;}
+  .comment-textarea{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:4px;font-size:13px;font-family:'Noto Sans KR',sans-serif;outline:none;resize:none;height:60px;transition:border-color .15s;}
+  .comment-textarea:focus{border-color:var(--accent);}
+  .comment-textarea::placeholder{color:var(--text-muted);}
+  .comment-submit{background:var(--accent);border:none;color:#000;padding:0 16px;border-radius:4px;cursor:pointer;font-size:13px;font-weight:700;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;}
+
+  /* WRITE MODAL */
+  .write-modal{background:var(--surface);border:1px solid var(--border);border-radius:8px;width:100%;max-width:760px;margin:auto;animation:slideUp .2s ease;}
+  .write-form{padding:20px;display:flex;flex-direction:column;gap:12px;}
+  .write-input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:4px;font-size:14px;font-family:'Noto Sans KR',sans-serif;outline:none;transition:border-color .15s;}
+  .write-input:focus{border-color:var(--accent);}
+  .write-input::placeholder{color:var(--text-muted);}
+  .write-textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 14px;border-radius:4px;font-size:14px;font-family:'Noto Sans KR',sans-serif;outline:none;resize:vertical;height:220px;line-height:1.7;transition:border-color .15s;}
+  .write-textarea:focus{border-color:var(--accent);}
+  .write-textarea::placeholder{color:var(--text-muted);}
+  .write-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .write-submit{background:var(--accent);border:none;color:#000;padding:10px 28px;border-radius:4px;cursor:pointer;font-size:14px;font-weight:700;font-family:'Noto Sans KR',sans-serif;}
+  .write-submit:hover{background:#00c4db;}
+  .write-cancel{background:none;border:1px solid var(--border);color:var(--text-muted);padding:10px 20px;border-radius:4px;cursor:pointer;font-size:14px;font-family:'Noto Sans KR',sans-serif;}
+  .write-cancel:hover{border-color:var(--accent2);color:var(--accent2);}
+
+  /* 이미지 첨부 영역 */
+  .img-upload-area{border:2px dashed var(--border);border-radius:6px;padding:14px;text-align:center;cursor:pointer;transition:all .15s;position:relative;background:var(--surface2);}
+  .img-upload-area:hover{border-color:var(--accent);background:rgba(0,229,255,.03);}
+  .img-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .img-upload-label{font-size:13px;color:var(--text-muted);pointer-events:none;}
+  .img-upload-label span{color:var(--accent);font-weight:700;}
+  .img-preview-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .img-preview-item{position:relative;width:76px;height:76px;border-radius:4px;overflow:hidden;border:1px solid var(--border);flex-shrink:0;}
+  .img-preview-item img{width:100%;height:100%;object-fit:cover;}
+  .img-preview-remove{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.75);border:none;color:#fff;font-size:11px;width:18px;height:18px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
+
+  /* LOGIN */
+  .login-modal{background:var(--surface);border:1px solid var(--border);border-radius:8px;width:100%;max-width:380px;margin:auto;animation:slideUp .2s ease;}
+  .login-form{padding:24px;display:flex;flex-direction:column;gap:12px;}
+  .login-logo{text-align:center;font-family:'Black Han Sans',sans-serif;font-size:26px;color:var(--accent);text-shadow:0 0 20px rgba(0,229,255,.4);margin-bottom:2px;}
+  .login-logo span{color:var(--accent2);}
+  .login-sub{text-align:center;font-size:13px;color:var(--text-muted);margin-bottom:6px;}
+  .login-btn{background:var(--accent);border:none;color:#000;padding:11px;border-radius:4px;cursor:pointer;font-size:14px;font-weight:700;font-family:'Noto Sans KR',sans-serif;width:100%;}
+  .login-btn:hover{background:#00c4db;}
+  .login-signup{text-align:center;font-size:12px;color:var(--text-muted);}
+  .login-signup a{color:var(--accent);cursor:pointer;}
+  .login-signup a:hover{text-decoration:underline;}
+
+  /* ADMIN */
+  .admin-modal{background:var(--surface);border:1px solid var(--admin);border-radius:8px;width:100%;max-width:500px;margin:auto;animation:slideUp .2s ease;}
+  .admin-form{padding:20px;display:flex;flex-direction:column;gap:16px;}
+  .admin-sec-title{font-size:13px;font-weight:700;color:var(--admin);margin-bottom:6px;}
+  .admin-list{background:var(--surface2);border:1px solid var(--border);border-radius:4px;max-height:180px;overflow-y:auto;}
+  .admin-list-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border);font-size:13px;}
+  .admin-list-item:last-child{border-bottom:none;}
+  .admin-list-name{color:var(--accent3);font-weight:700;}
+  .admin-revoke{background:none;border:1px solid var(--accent2);color:var(--accent2);font-size:11px;padding:2px 8px;border-radius:3px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+  .admin-input-row{display:flex;gap:8px;}
+  .admin-input{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:4px;font-size:13px;font-family:'Noto Sans KR',sans-serif;outline:none;transition:border-color .15s;}
+  .admin-input:focus{border-color:var(--admin);}
+  .admin-input::placeholder{color:var(--text-muted);}
+  .admin-add{background:var(--admin);border:none;color:#000;padding:8px 16px;border-radius:4px;cursor:pointer;font-size:13px;font-weight:700;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;}
+  .admin-empty{padding:16px;text-align:center;font-size:13px;color:var(--text-muted);}
+
+  /* USER */
+  .user-badge{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--accent);}
+  .user-badge.is-admin{color:var(--admin);}
+  .dot{width:7px;height:7px;background:var(--accent);border-radius:50%;animation:blink 1.5s infinite;flex-shrink:0;}
+  .is-admin .dot{background:var(--admin);}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--surface2);border:1px solid var(--accent);color:var(--accent);padding:10px 20px;border-radius:6px;font-size:14px;font-weight:500;z-index:999;display:none;}
+  .toast.show{display:block;animation:fadeUp .3s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* LIGHTBOX */
+  .lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:500;align-items:center;justify-content:center;cursor:zoom-out;}
+  .lightbox.show{display:flex;}
+  .lightbox img{max-width:95vw;max-height:95vh;object-fit:contain;border-radius:8px;}
+
+  @media(max-width:768px){.container{grid-template-columns:1fr}.sidebar{display:none}.post-list-header,.post-item{grid-template-columns:50px 1fr 60px 50px}.post-views{display:none}}
+</style>
+</head>
+<body>
+
+<!-- 티커 (공지 포함 동적) -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-label">안내</span>
+    <div class="ticker-scroll-wrap">
+      <div class="ticker-track" id="tickerTrack">
+        <!-- JS로 채워짐 -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo" onclick="goHome()">샬롬<span>인사이드</span></div>
+    <nav class="header-nav" id="headerNav">
+      <button class="nav-btn active" data-board="전체" onclick="showBoard('전체',this)">전체글</button>
+      <button class="nav-btn" data-board="자유" onclick="showBoard('자유',this)">자유갤</button>
+      <button class="nav-btn" data-board="학교생활" onclick="showBoard('학교생활',this)">학교생활</button>
+      <button class="nav-btn" data-board="급식" onclick="showBoard('급식',this)">급식갤</button>
+      <button class="nav-btn" data-board="공부" onclick="showBoard('공부',this)">공부갤</button>
+      <button class="nav-btn" data-board="게임" onclick="showBoard('게임',this)">게임갤</button>
+      <button class="nav-btn" data-board="연애" onclick="showBoard('연애',this)">연애갤</button>
+      <button class="nav-btn" data-board="익명" onclick="showBoard('익명',this)">익명갤</button>
+      <button class="nav-btn" data-board="news" onclick="showNews(this)">📰 오늘의 소식</button>
+    </nav>
+    <div class="header-actions" id="headerActions">
+      <button class="btn-login" onclick="openLogin()">로그인</button>
+      <button class="btn-write" onclick="openWrite()">글쓰기</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <main>
+    <div id="boardView">
+      <div class="board-header">
+        <div>
+          <span class="board-title" id="boardTitle">전체 갤러리</span>
+          <span class="board-subtitle">샬롬 인사이드</span>
+        </div>
+        <div class="board-controls">
+          <button class="sort-btn active" onclick="setSort(this,'latest')">최신순</button>
+          <button class="sort-btn" onclick="setSort(this,'hot')">인기순</button>
+          <button class="sort-btn" onclick="setSort(this,'comment')">댓글순</button>
+        </div>
+      </div>
+      <div class="post-list">
+        <div class="post-list-header">
+          <span style="text-align:center">번호</span>
+          <span>제목</span>
+          <span style="text-align:center">작성자</span>
+          <span style="text-align:center">날짜</span>
+          <span style="text-align:center">조회</span>
+        </div>
+        <div id="postListBody"></div>
+      </div>
+      <div class="search-bar">
+        <select class="search-select" id="searchType">
+          <option>제목+내용</option><option>제목</option><option>작성자</option>
+        </select>
+        <input class="search-input" type="text" placeholder="검색어를 입력하세요" id="searchInput">
+        <button class="search-btn" onclick="searchPosts()">검색</button>
+      </div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+
+    <div id="newsView" style="display:none;">
+      <div class="news-full-box">
+        <div class="news-full-header">📰 오늘의 소식</div>
+        <div class="news-full-sub" id="newsDateLabel"></div>
+        <div id="newsFullList"></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="sidebar">
+    <div class="widget">
+      <div class="widget-header">실시간 현황</div>
+      <div class="widget-body">
+        <div class="online-stats">
+          <div class="stat-item"><div class="stat-value" id="onlineCount">1</div><div class="stat-label">현재 접속</div></div>
+          <div class="stat-item"><div class="stat-value" id="todayCount">1</div><div class="stat-label">오늘 방문</div></div>
+          <div class="stat-item"><div class="stat-value" id="postCountStat">0</div><div class="stat-label">전체 글</div></div>
+          <div class="stat-item"><div class="stat-value" id="commentCountStat">0</div><div class="stat-label">전체 댓글</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="widget">
+      <div class="widget-header">갤러리 목록</div>
+      <div class="widget-body">
+        <div class="gallery-item" onclick="showBoard('자유',null)"><span class="gallery-name">🗣️ 자유갤</span><span class="gallery-count" id="cnt-자유">0</span></div>
+        <div class="gallery-item" onclick="showBoard('학교생활',null)"><span class="gallery-name">🏫 학교생활</span><span class="gallery-count" id="cnt-학교생활">0</span></div>
+        <div class="gallery-item" onclick="showBoard('급식',null)"><span class="gallery-name">🍱 급식갤</span><span class="gallery-count" id="cnt-급식">0</span></div>
+        <div class="gallery-item" onclick="showBoard('공부',null)"><span class="gallery-name">📚 공부갤</span><span class="gallery-count" id="cnt-공부">0</span></div>
+        <div class="gallery-item" onclick="showBoard('게임',null)"><span class="gallery-name">🎮 게임갤</span><span class="gallery-count" id="cnt-게임">0</span></div>
+        <div class="gallery-item" onclick="showBoard('연애',null)"><span class="gallery-name">💕 연애갤</span><span class="gallery-count" id="cnt-연애">0</span></div>
+        <div class="gallery-item" onclick="showBoard('익명',null)"><span class="gallery-name">🎭 익명갤</span><span class="gallery-count" id="cnt-익명">0</span></div>
+      </div>
+    </div>
+    <div class="widget">
+      <div class="widget-header">실시간 인기글 🔥</div>
+      <div class="widget-body" id="hotPosts"><div style="font-size:13px;color:var(--text-muted);">아직 게시글이 없어요</div></div>
+    </div>
+    <div class="widget">
+      <div class="widget-header">오늘의 소식 📰</div>
+      <div id="sideNewsContainer"><div style="padding:12px 14px;font-size:13px;color:var(--text-muted);">오늘 올라온 글이 없어요</div></div>
+    </div>
+  </aside>
+</div>
+
+<!-- 글 보기 모달 -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle"></div>
+      <button class="modal-close" onclick="closeModal('viewModal')">✕</button>
+    </div>
+    <div class="modal-meta">
+      <span>👤 <span id="modalAuthor"></span></span>
+      <span>📅 <span id="modalDate"></span></span>
+      <span>👁️ <span id="modalViews"></span></span>
+      <span>🗂️ <span id="modalGallery"></span></span>
+    </div>
+    <div class="modal-body modal-body-border" id="modalBody"></div>
+    <div class="post-images" id="postImagesArea" style="display:none;"></div>
+    <div class="vote-section">
+      <button class="vote-btn vote-up" onclick="vote('up')">👍 추천 <span id="voteUp">0</span></button>
+      <button class="vote-btn vote-down" onclick="vote('down')">👎 비추 <span id="voteDown">0</span></button>
+      <button class="admin-del-post-btn" id="adminDelBtn" style="display:none;" onclick="adminDeletePost()">🗑️ 글 삭제</button>
+    </div>
+    <div class="comments-section">
+      <div class="comments-title">댓글 <span id="commentCountModal">0</span>개</div>
+      <div id="commentList"></div>
+      <div class="comment-input-wrap">
+        <input class="comment-author-input" type="text" placeholder="닉네임 (로그인 시 자동입력)" id="commentAuthorInput">
+        <div class="comment-row">
+          <textarea class="comment-textarea" placeholder="댓글을 입력하세요..." id="commentInput"></textarea>
+          <button class="comment-submit" onclick="submitComment()">등록</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 글쓰기 모달 -->
+<div class="modal-overlay" id="writeModal">
+  <div class="write-modal">
+    <div class="modal-header">
+      <div class="modal-title">✏️ 글쓰기</div>
+      <button class="modal-close" onclick="closeModal('writeModal')">✕</button>
+    </div>
+    <div class="write-form">
+      <select class="write-input" id="writeGallery">
+        <option value="자유">자유갤</option>
+        <option value="학교생활">학교생활</option>
+        <option value="급식">급식갤</option>
+        <option value="공부">공부갤</option>
+        <option value="게임">게임갤</option>
+        <option value="연애">연애갤</option>
+        <option value="익명">익명갤</option>
+        <!-- 공지자에게는 JS로 '공지' option 추가됨 -->
+      </select>
+      <input class="write-input" type="text" placeholder="제목을 입력하세요" id="writeTitle">
+      <textarea class="write-textarea" placeholder="내용을 입력하세요..." id="writeContent"></textarea>
+
+      <!-- 이미지 첨부 영역 -->
+      <div class="img-upload-area" id="imgUploadArea">
+        <input type="file" id="imgFileInput" accept="image/*" multiple onchange="handleImgUpload(event)">
+        <div class="img-upload-label">🖼️ 이미지를 클릭하거나 드래그해서 첨부하세요 <span>(최대 5장, jpg/png/gif/webp)</span></div>
+      </div>
+      <div class="img-preview-grid" id="imgPreviewGrid"></div>
+
+      <div class="write-row">
+        <button class="write-submit" onclick="submitPost()">글 등록</button>
+        <button class="write-cancel" onclick="closeModal('writeModal')">취소</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 로그인 모달 -->
+<div class="modal-overlay" id="loginModal">
+  <div class="login-modal">
+    <div class="modal-header">
+      <div class="modal-title">로그인</div>
+      <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+    </div>
+    <div class="login-form">
+      <div class="login-logo">샬롬<span>인사이드</span></div>
+      <div class="login-sub">우리학교 커뮤니티</div>
+      <input class="write-input" type="text" placeholder="아이디" id="loginId">
+      <input class="write-input" type="password" placeholder="비밀번호" id="loginPw">
+      <button class="login-btn" onclick="doLogin()">로그인</button>
+      <div class="login-signup">계정이 없으신가요? <a onclick="doSignup()">회원가입</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- 관리자 패널 모달 -->
+<div class="modal-overlay" id="adminModal">
+  <div class="admin-modal">
+    <div class="modal-header" style="border-color:var(--admin)">
+      <div class="modal-title" style="color:var(--admin)">🛡️ 관리자 패널</div>
+      <button class="modal-close" onclick="closeModal('adminModal')">✕</button>
+    </div>
+    <div class="admin-form">
+      <div>
+        <div class="admin-sec-title">📣 공지 권한 사용자</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">공지 권한 사용자는 글 작성 시 <b style="color:var(--notice)">'공지'</b> 카테고리를 선택할 수 있습니다.</div>
+        <div class="admin-list" id="announcerList"></div>
+      </div>
+      <div>
+        <div class="admin-sec-title">권한 부여</div>
+        <div class="admin-input-row">
+          <input class="admin-input" type="text" placeholder="사용자 아이디 입력" id="newAnnouncerId">
+          <button class="admin-add" onclick="grantAnnouncer()">부여</button>
+        </div>
+      </div>
+      <div style="background:var(--surface2);border-radius:4px;padding:12px;font-size:12px;color:var(--text-muted);">
+        💡 글 열람 중 <span style="color:var(--admin);font-weight:700;">[글 삭제]</span> 버튼으로 모든 글을 삭제할 수 있습니다.<br>
+        현재 게시글 총 <span style="color:var(--accent);" id="adminPostTotal">0</span>개 · 댓글 총 <span style="color:var(--accent);" id="adminCmtTotal">0</span>개
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 이미지 라이트박스 -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 설정 =====
+const ADMIN_ID = 'peace11';
+const ADMIN_PW = 'shallwe?';
+const POSTS_PER_PAGE = 15;
+const MAX_IMAGES = 5;
+
+// ===== 상태 =====
+let currentUser = null;
+let isAdmin = false;
+let announcers = [];
+let currentBoard = '전체';
+let currentPage = 1;
+let currentPostId = null;
+let currentView = 'board';
+let posts = [];
+let nextId = 1;
+let sortMode = 'latest';
+let pendingImages = []; // { dataUrl, name }
+
+// ===== 탭 접속자 (BroadcastChannel) =====
+const MY_TAB = 'tab_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+const activeTabs = new Set([MY_TAB]);
+try {
+  const bc = new BroadcastChannel('shalom_tabs');
+  bc.onmessage = ({ data }) => {
+    if (data.type === 'hello') { activeTabs.add(data.id); bc.postMessage({ type:'ack', id:MY_TAB }); }
+    else if (data.type === 'ack') { activeTabs.add(data.id); }
+    else if (data.type === 'bye') { activeTabs.delete(data.id); }
+    document.getElementById('onlineCount').textContent = activeTabs.size;
+  };
+  bc.postMessage({ type:'hello', id:MY_TAB });
+  window.addEventListener('beforeunload', () => bc.postMessage({ type:'bye', id:MY_TAB }));
+} catch(e) {}
+
+// ===== 오늘 방문자 =====
+function initVisitor() {
+  const today = getTodayStr();
+  const vk = 'shalom_visit_' + today, tk = 'shalom_tab_' + MY_TAB;
+  if (!sessionStorage.getItem(tk)) {
+    const cnt = parseInt(sessionStorage.getItem(vk)||'0') + 1;
+    sessionStorage.setItem(vk, cnt); sessionStorage.setItem(tk, '1');
+    document.getElementById('todayCount').textContent = cnt;
+  } else {
+    document.getElementById('todayCount').textContent = sessionStorage.getItem(vk)||'1';
+  }
+}
+
+// ===== 날짜 유틸 =====
+function getTodayStr() {
+  const n = new Date();
+  return `${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+}
+function getNowStr() {
+  const n = new Date();
+  return `${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')} ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+}
+function isToday(d) { return d && d.startsWith(getTodayStr()); }
+
+// ===== 티커 렌더링 =====
+function renderTicker() {
+  const noticePosts = posts.filter(p => p.isNotice).sort((a,b)=>b.id-a.id);
+  const defaultItems = [
+    { text:'✝️ 샬롬 인사이드에 오신 걸 환영합니다!', id:null },
+    { text:'📢 건전한 커뮤니티 문화를 함께 만들어가요', id:null }
+  ];
+  const items = [
+    ...noticePosts.map(p=>({ text: p.title, id: p.id, isNotice: true })),
+    ...defaultItems
+  ];
+
+  // 무한 스크롤을 위해 2배 복제
+  const makeItem = (item) => {
+    if (item.id !== null) {
+      return `<span class="ticker-item" onclick="openPost(${item.id})"><span class="ticker-notice-tag">공지</span>${esc(item.text)}</span>`;
+    }
+    return `<span class="ticker-item">${item.text}</span>`;
+  };
+  const html = [...items, ...items].map(makeItem).join('');
+  document.getElementById('tickerTrack').innerHTML = html;
+
+  // 애니메이션 속도: 아이템 수에 따라 조정
+  const speed = Math.max(15, items.length * 8);
+  document.getElementById('tickerTrack').style.animationDuration = speed + 's';
+}
+
+// ===== 이미지 업로드 =====
+function handleImgUpload(e) {
+  const files = Array.from(e.target.files);
+  const remaining = MAX_IMAGES - pendingImages.length;
+  if (remaining <= 0) { showToast(`이미지는 최대 ${MAX_IMAGES}장까지 첨부할 수 있어요`); return; }
+  const toAdd = files.slice(0, remaining);
+  if (files.length > remaining) showToast(`최대 ${MAX_IMAGES}장까지만 첨부됩니다`);
+
+  toAdd.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      pendingImages.push({ dataUrl: ev.target.result, name: file.name });
+      renderImgPreview();
+    };
+    reader.readAsDataURL(file);
+  });
+  // input 초기화 (같은 파일 재업로드 가능하게)
+  e.target.value = '';
+}
+
+function renderImgPreview() {
+  const grid = document.getElementById('imgPreviewGrid');
+  grid.innerHTML = pendingImages.map((img, i) => `
+    <div class="img-preview-item">
+      <img src="${img.dataUrl}" alt="${esc(img.name)}">
+      <button class="img-preview-remove" onclick="removeImg(${i})" title="삭제">✕</button>
+    </div>
+  `).join('');
+}
+
+function removeImg(idx) {
+  pendingImages.splice(idx, 1);
+  renderImgPreview();
+}
+
+// ===== 라이트박스 =====
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('show');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('show');
+}
+
+// ===== 게시글 렌더링 =====
+function renderPosts() {
+  if (currentView !== 'board') return;
+  let filtered = currentBoard === '전체' ? [...posts] : posts.filter(p => p.gallery === currentBoard);
+  const q = document.getElementById('searchInput').value.trim();
+  const type = document.getElementById('searchType').value;
+  if (q) filtered = filtered.filter(p =>
+    type==='제목' ? p.title.includes(q) :
+    type==='작성자' ? p.author.includes(q) :
+    p.title.includes(q)||p.content.includes(q)||p.author.includes(q)
+  );
+
+  const notices = filtered.filter(p=>p.isNotice).sort((a,b)=>b.id-a.id);
+  let normals = filtered.filter(p=>!p.isNotice);
+  if (sortMode==='hot') normals.sort((a,b)=>(b.voteUp+b.views/50)-(a.voteUp+a.views/50));
+  else if (sortMode==='comment') normals.sort((a,b)=>b.comments.length-a.comments.length);
+  else normals.sort((a,b)=>b.id-a.id);
+
+  const sorted = [...notices,...normals];
+  const total = sorted.length;
+  const totalPages = Math.max(1, Math.ceil(total/POSTS_PER_PAGE));
+  if (currentPage > totalPages) currentPage = 1;
+  const start = (currentPage-1)*POSTS_PER_PAGE;
+  const paged = sorted.slice(start, start+POSTS_PER_PAGE);
+
+  const body = document.getElementById('postListBody');
+  body.innerHTML = '';
+
+  if (paged.length === 0) {
+    body.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted);font-size:14px;">게시글이 없습니다.<br><small>첫 번째 글을 작성해보세요! 🌟</small></div>';
+  } else {
+    paged.forEach((p, i) => {
+      const div = document.createElement('div');
+      div.className = 'post-item';
+      div.onclick = () => openPost(p.id);
+      let numStr='', numCls='';
+      if (p.isNotice) { numStr='공지'; numCls='notice'; }
+      else if (p.voteUp>=15) { numStr='HOT'; numCls='hot'; }
+      else { numStr=String(total-start-i); }
+      const isAdm = p.author===ADMIN_ID;
+      const isAnn = announcers.includes(p.author);
+      const hasImg = p.images && p.images.length > 0;
+      div.innerHTML = `
+        <div class="post-num ${numCls}">${numStr}</div>
+        <div class="post-title-wrap">
+          ${p.isNotice?'<span class="post-badge badge-notice">공지</span>':''}
+          ${p.voteUp>=15&&!p.isNotice?'<span class="post-badge badge-hot">HOT</span>':''}
+          ${isToday(p.date)&&!p.isNotice?'<span class="post-badge badge-new">NEW</span>':''}
+          ${hasImg?'<span class="post-badge badge-img">🖼️</span>':''}
+          <span class="post-title">[${p.gallery}] ${esc(p.title)}</span>
+          ${p.comments.length>0?`<span class="post-comment-count">[${p.comments.length}]</span>`:''}
+        </div>
+        <div class="post-author ${isAdm?'post-author-admin':''}">${isAdm?'🛡️':isAnn?'📣':''}${esc(p.author)}</div>
+        <div class="post-date">${p.date}</div>
+        <div class="post-views">${p.views.toLocaleString()}</div>
+      `;
+      body.appendChild(div);
+    });
+  }
+
+  renderPagination(totalPages);
+  updateStats();
+  renderHot();
+  renderGalleryCounts();
+  renderSideNews();
+  renderTicker();
+}
+
+function renderPagination(total) {
+  const el = document.getElementById('pagination');
+  el.innerHTML = '';
+  const prev = document.createElement('button');
+  prev.className='page-btn'; prev.textContent='◀';
+  prev.onclick=()=>{if(currentPage>1){currentPage--;renderPosts();}};
+  el.appendChild(prev);
+  for (let i=1;i<=total;i++) {
+    const b=document.createElement('button');
+    b.className='page-btn'+(i===currentPage?' active':'');
+    b.textContent=i;
+    b.onclick=((pg)=>()=>{currentPage=pg;renderPosts();})(i);
+    el.appendChild(b);
+  }
+  const next=document.createElement('button');
+  next.className='page-btn'; next.textContent='▶';
+  next.onclick=()=>{if(currentPage<total){currentPage++;renderPosts();}};
+  el.appendChild(next);
+}
+
+function updateStats() {
+  document.getElementById('postCountStat').textContent = posts.length;
+  document.getElementById('commentCountStat').textContent = posts.reduce((s,p)=>s+p.comments.length,0);
+}
+
+function renderGalleryCounts() {
+  ['자유','학교생활','급식','공부','게임','연애','익명'].forEach(g=>{
+    const el=document.getElementById('cnt-'+g);
+    if(el) el.textContent=posts.filter(p=>p.gallery===g).length;
+  });
+}
+
+function renderHot() {
+  const el=document.getElementById('hotPosts');
+  if (!posts.length) { el.innerHTML='<div style="font-size:13px;color:var(--text-muted);">아직 게시글이 없어요</div>'; return; }
+  const hot=[...posts].sort((a,b)=>(b.voteUp+b.views/100)-(a.voteUp+a.views/100)).slice(0,5);
+  el.innerHTML=hot.map((p,i)=>`
+    <div class="hot-item" onclick="openPost(${p.id})">
+      <span class="hot-rank ${i<3?'top':''}">${i+1}</span>
+      <span class="hot-title">[${p.gallery}] ${esc(p.title)}</span>
+    </div>`).join('');
+}
+
+function getTodayPosts() { return posts.filter(p=>isToday(p.date)).sort((a,b)=>b.id-a.id); }
+
+function renderSideNews() {
+  const el=document.getElementById('sideNewsContainer');
+  const tp=getTodayPosts();
+  if (!tp.length) { el.innerHTML='<div style="padding:12px 14px;font-size:13px;color:var(--text-muted);">오늘 올라온 글이 없어요</div>'; return; }
+  el.innerHTML=tp.slice(0,5).map(p=>`
+    <div class="side-news-item" onclick="openPost(${p.id})">
+      <div class="side-news-title">${esc(p.title)}</div>
+      <div class="side-news-meta"><span class="gtag">[${p.gallery}]</span><span>${esc(p.author)}</span></div>
+    </div>`).join('');
+}
+
+// ===== 오늘의 소식 뷰 =====
+function showNews(btn) {
+  currentView='news';
+  document.getElementById('boardView').style.display='none';
+  document.getElementById('newsView').style.display='block';
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const n=new Date();
+  document.getElementById('newsDateLabel').textContent=`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일 기준`;
+  const tp=getTodayPosts();
+  const el=document.getElementById('newsFullList');
+  if(!tp.length){ el.innerHTML='<div class="news-full-empty">오늘 올라온 소식이 아직 없어요.<br>첫 번째 소식을 올려보세요! 🌟</div>'; return; }
+  el.innerHTML=tp.map(p=>`
+    <div class="news-full-item" onclick="openPost(${p.id})">
+      <span class="nfi-tag">${p.gallery}</span>
+      <span class="nfi-title">${p.isNotice?'📌 ':''}${esc(p.title)}</span>
+      <span class="nfi-meta">${esc(p.author)} · ${p.date}</span>
+    </div>`).join('');
+}
+
+// ===== 네비게이션 =====
+function goHome() {
+  currentView='board';
+  document.getElementById('boardView').style.display='block';
+  document.getElementById('newsView').style.display='none';
+  currentBoard='전체'; currentPage=1;
+  document.getElementById('boardTitle').textContent='전체 갤러리';
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.nav-btn[data-board="전체"]').classList.add('active');
+  renderPosts();
+}
+
+function showBoard(name, btn) {
+  currentView='board';
+  document.getElementById('boardView').style.display='block';
+  document.getElementById('newsView').style.display='none';
+  currentBoard=name; currentPage=1;
+  document.getElementById('boardTitle').textContent=name==='전체'?'전체 갤러리':name+' 갤러리';
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  else { const b=document.querySelector(`.nav-btn[data-board="${name}"]`); if(b)b.classList.add('active'); }
+  renderPosts();
+}
+
+function setSort(btn,mode) {
+  sortMode=mode;
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentPage=1; renderPosts();
+}
+function searchPosts() { currentPage=1; renderPosts(); }
+
+// ===== 글 열기 =====
+function openPost(id) {
+  const p=posts.find(x=>x.id===id); if(!p) return;
+  p.views++; currentPostId=id;
+  const isAdm=p.author===ADMIN_ID, isAnn=announcers.includes(p.author);
+  document.getElementById('modalTitle').textContent=`[${p.gallery}] ${p.title}`;
+  document.getElementById('modalAuthor').innerHTML=isAdm
+    ?`<span style="color:var(--admin)">🛡️ ${esc(p.author)}</span>`
+    :isAnn?`<span style="color:var(--accent3)">📣 ${esc(p.author)}</span>`
+    :esc(p.author);
+  document.getElementById('modalDate').textContent=p.date;
+  document.getElementById('modalViews').textContent=p.views.toLocaleString()+' 회';
+  document.getElementById('modalGallery').textContent=p.gallery+'갤';
+  document.getElementById('modalBody').textContent=p.content;
+  document.getElementById('voteUp').textContent=p.voteUp;
+  document.getElementById('voteDown').textContent=p.voteDown;
+  document.getElementById('adminDelBtn').style.display=isAdmin?'flex':'none';
+
+  // 이미지 렌더링
+  const imgArea=document.getElementById('postImagesArea');
+  if (p.images && p.images.length>0) {
+    imgArea.style.display='flex';
+    imgArea.innerHTML=p.images.map(src=>`
+      <img class="post-img" src="${src}" alt="첨부 이미지" onclick="openLightbox('${src}')">`).join('');
+  } else {
+    imgArea.style.display='none'; imgArea.innerHTML='';
+  }
+
+  // modal-body에 border 조건
+  const mb=document.getElementById('modalBody');
+  if (p.images && p.images.length>0) mb.classList.remove('modal-body-border');
+  else mb.classList.add('modal-body-border');
+
+  if(currentUser) document.getElementById('commentAuthorInput').value=currentUser;
+  renderComments(p);
+  document.getElementById('viewModal').classList.add('show');
+  renderPosts();
+}
+
+function renderComments(p) {
+  const el=document.getElementById('commentList');
+  el.innerHTML='';
+  document.getElementById('commentCountModal').textContent=p.comments.length;
+  if(!p.comments.length){ el.innerHTML='<div style="padding:12px 0;color:var(--text-muted);font-size:13px;">첫 댓글을 남겨보세요!</div>'; return; }
+  p.comments.forEach((c,idx)=>{
+    const isAdmC=c.author===ADMIN_ID;
+    const div=document.createElement('div');
+    div.className='comment-item';
+    div.innerHTML=`
+      <div class="comment-header">
+        <span class="comment-author ${isAdmC?'is-admin-c':''}">${isAdmC?'🛡️ ':''}${esc(c.author)}</span>
+        <span class="comment-date">${c.date}</span>
+      </div>
+      <div class="comment-text">${esc(c.text)}</div>
+      ${isAdmin?`<button class="cmt-del-btn" onclick="deleteCmt(${idx})">삭제</button>`:''}
+    `;
+    el.appendChild(div);
+  });
+}
+
+function deleteCmt(idx) {
+  if(!isAdmin) return;
+  const p=posts.find(x=>x.id===currentPostId); if(!p) return;
+  p.comments.splice(idx,1);
+  renderComments(p); updateStats(); showToast('댓글을 삭제했습니다');
+}
+
+function submitComment() {
+  const p=posts.find(x=>x.id===currentPostId); if(!p) return;
+  const author=document.getElementById('commentAuthorInput').value.trim()||'익명';
+  const text=document.getElementById('commentInput').value.trim();
+  if(!text){ showToast('댓글 내용을 입력하세요'); return; }
+  p.comments.push({author,text,date:getNowStr()});
+  document.getElementById('commentInput').value='';
+  renderComments(p); updateStats(); renderPosts();
+  showToast('댓글이 등록되었습니다!');
+}
+
+function vote(type) {
+  const p=posts.find(x=>x.id===currentPostId); if(!p) return;
+  if(type==='up'){ p.voteUp++; document.getElementById('voteUp').textContent=p.voteUp; showToast('👍 추천했습니다!'); }
+  else { p.voteDown++; document.getElementById('voteDown').textContent=p.voteDown; showToast('👎 비추천했습니다'); }
+  renderPosts();
+}
+
+function adminDeletePost() {
+  if(!isAdmin) return;
+  if(!confirm('정말 이 글을 삭제하시겠습니까?')) return;
+  const idx=posts.findIndex(x=>x.id===currentPostId); if(idx===-1) return;
+  posts.splice(idx,1);
+  closeModal('viewModal'); renderPosts();
+  showToast('🗑️ 글을 삭제했습니다');
+}
+
+// ===== 글쓰기 =====
+function openWrite() {
+  // 공지자/관리자에게 '공지' 카테고리 옵션 추가
+  const canAnnounce = isAdmin || (currentUser && announcers.includes(currentUser));
+  const sel = document.getElementById('writeGallery');
+  // 기존 '공지' 옵션 제거 후 재추가
+  Array.from(sel.options).forEach(opt=>{ if(opt.value==='공지') sel.remove(opt.index); });
+  if (canAnnounce) {
+    const opt = document.createElement('option');
+    opt.value='공지'; opt.textContent='📌 공지';
+    sel.insertBefore(opt, sel.firstChild);
+  }
+
+  // 이미지 초기화
+  pendingImages=[];
+  renderImgPreview();
+  document.getElementById('writeTitle').value='';
+  document.getElementById('writeContent').value='';
+  document.getElementById('writeModal').classList.add('show');
+}
+
+function submitPost() {
+  const gallery=document.getElementById('writeGallery').value;
+  const author=currentUser||'익명';
+  const title=document.getElementById('writeTitle').value.trim();
+  const content=document.getElementById('writeContent').value.trim();
+  if(!title){ showToast('제목을 입력하세요'); return; }
+  if(!content){ showToast('내용을 입력하세요'); return; }
+
+  // 공지 카테고리를 선택하면 isNotice = true
+  const isNotice = gallery==='공지';
+  // '공지' 카테고리인 경우 gallery는 '공지'로 저장 (티커/목록에서 사용)
+  const finalGallery = gallery;
+
+  posts.unshift({
+    id:nextId++, gallery:finalGallery, title, author,
+    date:getTodayStr(), views:0, content,
+    comments:[], voteUp:0, voteDown:0,
+    isNotice,
+    images: pendingImages.map(img=>img.dataUrl)
+  });
+
+  pendingImages=[];
+  renderImgPreview();
+  document.getElementById('writeTitle').value='';
+  document.getElementById('writeContent').value='';
+  closeModal('writeModal');
+  // 공지글은 전체 갤러리로
+  showBoard(isNotice?'전체':finalGallery, null);
+  showToast('✅ 글이 등록되었습니다!');
+}
+
+// ===== 로그인 =====
+function openLogin() { document.getElementById('loginModal').classList.add('show'); }
+
+function doLogin() {
+  const id=document.getElementById('loginId').value.trim();
+  const pw=document.getElementById('loginPw').value;
+  if(!id||!pw){ showToast('아이디와 비밀번호를 입력하세요'); return; }
+  if(id===ADMIN_ID&&pw!==ADMIN_PW){ showToast('❌ 비밀번호가 틀렸습니다'); return; }
+  currentUser=id; isAdmin=(id===ADMIN_ID&&pw===ADMIN_PW);
+  closeModal('loginModal'); updateHeader();
+  showToast(isAdmin?'🛡️ 관리자로 로그인되었습니다':`👋 환영합니다, ${id}님!`);
+}
+
+function doSignup() {
+  const id=document.getElementById('loginId').value.trim();
+  if(!id){ showToast('아이디를 입력하세요'); return; }
+  if(id===ADMIN_ID){ showToast('사용할 수 없는 아이디입니다'); return; }
+  currentUser=id; isAdmin=false;
+  closeModal('loginModal'); updateHeader();
+  showToast(`🎉 가입 완료! 환영합니다, ${id}님!`);
+}
+
+function updateHeader() {
+  document.getElementById('headerActions').innerHTML=`
+    <div class="user-badge ${isAdmin?'is-admin':''}">
+      <span class="dot"></span>${isAdmin?'🛡️ ':''}${esc(currentUser)}
+    </div>
+    ${isAdmin?`<button class="btn-admin-panel" onclick="openAdminPanel()">⚙ 관리</button>`:''}
+    <button class="btn-login" onclick="doLogout()">로그아웃</button>
+    <button class="btn-write" onclick="openWrite()">글쓰기</button>
+  `;
+}
+
+function doLogout() {
+  currentUser=null; isAdmin=false;
+  document.getElementById('headerActions').innerHTML=`
+    <button class="btn-login" onclick="openLogin()">로그인</button>
+    <button class="btn-write" onclick="openWrite()">글쓰기</button>
+  `;
+  showToast('로그아웃 되었습니다');
+}
+
+// ===== 관리자 패널 =====
+function openAdminPanel() {
+  if(!isAdmin) return;
+  document.getElementById('adminPostTotal').textContent=posts.length;
+  document.getElementById('adminCmtTotal').textContent=posts.reduce((s,p)=>s+p.comments.length,0);
+  renderAnnouncerList();
+  document.getElementById('adminModal').classList.add('show');
+}
+
+function renderAnnouncerList() {
+  const el=document.getElementById('announcerList');
+  if(!announcers.length){ el.innerHTML='<div class="admin-empty">부여된 사용자 없음</div>'; return; }
+  el.innerHTML=announcers.map(u=>`
+    <div class="admin-list-item">
+      <span class="admin-list-name">📣 ${esc(u)}</span>
+      <button class="admin-revoke" onclick="revokeAnnouncer('${esc(u)}')">해제</button>
+    </div>`).join('');
+}
+
+function grantAnnouncer() {
+  const id=document.getElementById('newAnnouncerId').value.trim();
+  if(!id){ showToast('아이디를 입력하세요'); return; }
+  if(id===ADMIN_ID){ showToast('관리자는 이미 모든 권한이 있습니다'); return; }
+  if(announcers.includes(id)){ showToast('이미 권한이 있는 사용자입니다'); return; }
+  announcers.push(id);
+  document.getElementById('newAnnouncerId').value='';
+  renderAnnouncerList();
+  showToast(`📣 ${id}에게 공지 권한을 부여했습니다`);
+}
+
+function revokeAnnouncer(id) {
+  announcers=announcers.filter(u=>u!==id);
+  renderAnnouncerList();
+  showToast(`${id}의 공지 권한을 해제했습니다`);
+}
+
+// ===== 유틸 =====
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');}));
+document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchPosts();});
+document.getElementById('loginPw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// ===== 초기화 =====
+initVisitor();
+renderTicker();
+renderPosts();
+</script>
+</body>
+</html>
